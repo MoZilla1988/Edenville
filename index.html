@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edenville · Puzzles &amp; Games</title>
+<meta name="description" content="A phone-friendly puzzle page with a food and dessert themed crossword and a sudoku.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, warm, a little treat to send a friend
+   IDEA: a pastry-shop box — striped awning, raspberry ribbon, cocoa lettering
+   PICTURE: the puzzles themselves; an awning band and two menu cards
+   COLOUR and TYPE: raspberry dominant, cocoa ink, caramel accent; Fredoka + Nunito
+   LAYOUT: one column on phones, two cards side by side above 720px */
+:root{--bg:#fff1f4;--card:#fff;--ink:#3a1d14;--mute:#7b5a50;--acc:#d43b6a;--acc2:#f6b24a;--hi:#ffd9e3;--line:#3a1d14;--soft:#f3dde2;--bad:#d62828;--rev:#2a7f94}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c110e;--card:#2a1a16;--ink:#fbe9ee;--mute:#c9a8a1;--acc:#ff7aa2;--acc2:#e2a33c;--hi:#57283a;--line:#f3d0d9;--soft:#3d2620;--bad:#ff6b6b;--rev:#7fd3e6}}
+:root[data-theme=dark]{--bg:#1c110e;--card:#2a1a16;--ink:#fbe9ee;--mute:#c9a8a1;--acc:#ff7aa2;--acc2:#e2a33c;--hi:#57283a;--line:#f3d0d9;--soft:#3d2620;--bad:#ff6b6b;--rev:#7fd3e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.ttl{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.awn{display:block;width:100%;height:46px}
+.hero{padding:22px max(5vw,16px) 8px;max-width:1000px;margin:0 auto}
+.hero h1{font-size:clamp(36px,8vw,52px);color:var(--acc);font-weight:700}
+.hero p{margin:10px 0 0;color:var(--mute);max-width:60ch;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;padding:18px max(5vw,16px) 40px;max-width:1000px;margin:0 auto}
+.card{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 1px 0 var(--soft),0 10px 30px -18px rgba(90,20,40,.45);display:flex;flex-direction:column;gap:14px}
+.card .top{display:flex;gap:16px;align-items:center}
+.card svg{flex:none;width:76px;height:76px}
+.card h2{font-size:32px}
+.card p{margin:0;color:var(--mute)}
+.lbl{font-weight:800;font-size:14px;color:var(--mute);margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:11px;font-weight:800;color:var(--mute)}
+.seg button[aria-checked=true]{background:var(--card);color:var(--acc);box-shadow:0 2px 6px -2px rgba(0,0,0,.25)}
+.seg small{display:block;font-weight:600;font-size:13px;line-height:1.1;margin-top:-2px;opacity:.85}
+.play{min-height:52px;border-radius:16px;background:var(--acc);color:#fff;font-family:Fredoka,sans-serif;font-size:20px;font-weight:600;margin-top:auto}
+:root[data-theme=dark] .play{color:#2a0d16}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .play{color:#2a0d16}}
+.note{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 30px}
+</style>
+<section id="home">
+  <svg class="awn" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true">
+    <defs><pattern id="st" width="40" height="46" patternUnits="userSpaceOnUse"><rect width="20" height="46" fill="#d43b6a"/><rect x="20" width="20" height="46" fill="#fff6f8"/></pattern></defs>
+    <path d="M0 0H400V30Q390 46 380 30Q370 46 360 30Q350 46 340 30Q330 46 320 30Q310 46 300 30Q290 46 280 30Q270 46 260 30Q250 46 240 30Q230 46 220 30Q210 46 200 30Q190 46 180 30Q170 46 160 30Q150 46 140 30Q130 46 120 30Q110 46 100 30Q90 46 80 30Q70 46 60 30Q50 46 40 30Q30 46 20 30Q10 46 0 30Z" fill="url(#st)"/>
+  </svg>
+  <div class="hero">
+    <h1>Edenville</h1>
+    <p>A food-and-dessert crossword and a freshly baked sudoku. Pick a level for each, then dig in. Your progress is saved on this device.</p>
+  </div>
+  <div class="cards">
+    <article class="card">
+      <div class="top">
+        <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="3" y="3" width="70" height="70" rx="12" fill="var(--soft)"/><g fill="var(--card)" stroke="var(--line)" stroke-width="1.5"><rect x="14" y="14" width="16" height="16"/><rect x="30" y="14" width="16" height="16"/><rect x="46" y="14" width="16" height="16"/><rect x="30" y="30" width="16" height="16"/><rect x="30" y="46" width="16" height="16"/><rect x="14" y="46" width="16" height="16"/></g><text x="38" y="26" font-family="Fredoka" font-size="11" font-weight="700" fill="var(--acc)" text-anchor="middle">PIE</text><rect x="30" y="30" width="16" height="16" fill="var(--acc2)" opacity=".5"/></svg>
+        <div><h2>Crossword</h2><p>Cakes, pastries and dishes from around the world.</p></div>
+      </div>
+      <div><div class="lbl" id="cwL">Difficulty</div>
+        <div class="seg" role="radiogroup" aria-labelledby="cwL" data-g="cw">
+          <button role="radio" data-d="easy">Easy<small>11×11</small></button><button role="radio" data-d="medium">Medium<small>13×13</small></button><button role="radio" data-d="hard">Hard<small>14×14</small></button>
+        </div></div>
+      <button class="play" id="cwPlay">Play</button>
+    </article>
+    <article class="card">
+      <div class="top">
+        <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="3" y="3" width="70" height="70" rx="12" fill="var(--soft)"/><rect x="13" y="13" width="50" height="50" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M29.7 13V63M46.3 13V63M13 29.7H63M13 46.3H63" stroke="var(--line)" stroke-width="1.2"/><g font-family="Fredoka" font-size="11" font-weight="700" text-anchor="middle"><text x="21.3" y="25" fill="var(--ink)">5</text><text x="54.7" y="41.6" fill="var(--ink)">3</text><text x="38" y="58.3" fill="var(--acc)">9</text><text x="38" y="41.6" fill="var(--ink)">1</text></g></svg>
+        <div><h2>Sudoku</h2><p>A new puzzle every time, each with exactly one solution.</p></div>
+      </div>
+      <div><div class="lbl" id="suL">Difficulty</div>
+        <div class="seg" role="radiogroup" aria-labelledby="suL" data-g="su">
+          <button role="radio" data-d="easy">Easy<small>40 clues</small></button><button role="radio" data-d="medium">Medium<small>30 clues</small></button><button role="radio" data-d="hard">Hard<small>~25 clues</small></button>
+        </div></div>
+      <button class="play" id="suPlay">Play</button>
+    </article>
+  </div>
+  <p class="note">Tip: on a phone, tap a crossword square to bring up the keyboard.</p>
+</section>
+
+<style>
+.game{max-width:620px;margin:0 auto;padding:10px 12px 40px}
+.bar{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
+.back{min-height:44px;padding:0 14px;border-radius:12px;background:var(--soft);font-weight:800}
+.bar .ttl{flex:1;font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-variant-numeric:tabular-nums;font-weight:800;color:var(--mute);white-space:nowrap}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.tools button{flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--soft);font-weight:800;font-size:15px}
+.tools button.on{background:var(--acc);color:#fff;box-shadow:none}
+.tools button.arm{background:var(--bad);color:#fff;box-shadow:none}
+</style>
+
+<style>
+.clue{position:sticky;top:0;z-index:3;display:flex;align-items:stretch;gap:6px;background:var(--acc);color:#fff;border-radius:14px;margin-bottom:10px;min-height:58px}
+:root[data-theme=dark] .clue{color:#2a0d16}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .clue{color:#2a0d16}}
+.clue button{width:44px;flex:none;font-size:22px;font-weight:800;color:inherit}
+.clue .txt{flex:1;align-self:center;padding:8px 0;font-weight:700;font-size:16px;line-height:1.3;cursor:pointer}
+.clue .txt b{font-family:Fredoka,sans-serif;margin-right:6px}
+.gw{position:relative}
+.cwg{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));border:2px solid var(--line);background:var(--line);gap:1px;--sz:calc(min(100vw - 28px,596px)/var(--c));user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.cell{aspect-ratio:1;background:var(--card);position:relative;display:grid;place-items:center;font-family:Fredoka,sans-serif;font-weight:600;font-size:calc(var(--sz)*.58);line-height:1;text-transform:uppercase}
+.cell.x{background:var(--line)}
+.cell .n{position:absolute;top:1px;left:2px;font:700 max(8px,calc(var(--sz)*.27))/1 Nunito,sans-serif;color:var(--mute)}
+.cell.hi{background:var(--hi)}
+.cell.cur{background:var(--acc2)}
+.cell.bad .l{color:var(--bad)}
+.cell.bad::after{content:"";position:absolute;left:12%;right:12%;bottom:9%;height:2px;background:var(--bad)}
+.cell.rv .l{color:var(--rev)}
+#cwIn{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0;caret-color:transparent}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin-top:8px}
+.lists h3{font-family:Fredoka,sans-serif;font-size:20px;margin:0 0 6px;color:var(--acc)}
+.lists ol{list-style:none;margin:0;padding:0}
+.lists li{padding:8px 10px;border-radius:10px;cursor:pointer;display:flex;gap:8px}
+.lists li b{min-width:1.6em;font-family:Fredoka,sans-serif}
+.lists li.on{background:var(--hi)}
+.lists li.dn{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--acc)}
+</style>
+<section id="cw" class="game" hidden>
+  <div class="bar"><button class="back" data-back>‹ Menu</button><div class="ttl" id="cwTitle">Crossword</div><div class="tm" id="cwT">0:00</div></div>
+  <div class="clue"><button id="cwPrev" aria-label="Previous clue">‹</button><div class="txt" id="cwClue" title="Tap to switch across/down"></div><button id="cwNext" aria-label="Next clue">›</button></div>
+  <div class="gw"><input id="cwIn" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Crossword letter entry"><div class="cwg" id="cwG"></div></div>
+  <div class="tools"><button id="cwCheck">Check</button><button id="cwRevW">Reveal word</button><button id="cwRevA">Reveal all</button><button id="cwClr">Clear</button></div>
+  <div class="lists"><div><h3>Across</h3><ol id="cwA"></ol></div><div><h3>Down</h3><ol id="cwD"></ol></div></div>
+</section>
+
+<style>
+.sug{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:3px solid var(--line);background:var(--card);touch-action:manipulation;user-select:none;-webkit-user-select:none;--sz:calc(min(100vw - 28px,520px)/9);max-width:520px;margin:0 auto}
+.sc{aspect-ratio:1;border-right:1px solid var(--soft);border-bottom:1px solid var(--soft);display:grid;place-items:center;font-family:Fredoka,sans-serif;font-size:calc(var(--sz)*.56);font-weight:500;color:var(--acc);position:relative;cursor:pointer}
+:root .sc{border-color:color-mix(in srgb,var(--line) 22%,transparent)}
+.sc.br{border-right:2px solid var(--line)}.sc.bb{border-bottom:2px solid var(--line)}
+.sc.g{color:var(--ink);font-weight:600}
+.sc.peer{background:color-mix(in srgb,var(--hi) 55%,var(--card))}
+.sc.same{background:var(--hi)}
+.sc.sel{background:var(--acc2);color:var(--ink)}
+.sc.conf{color:var(--bad)}
+.sc.bad::after{content:"";position:absolute;left:18%;right:18%;bottom:10%;height:2px;background:var(--bad)}
+.nt{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:2px;font:700 max(8px,calc(var(--sz)*.24))/1 Nunito,sans-serif;color:var(--mute)}
+.nt span{display:grid;place-items:center}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-width:520px;margin:12px auto 0}
+.pad button{min-height:56px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--soft);font:600 26px/1 Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pad button small{font:700 12px/1 Nunito,sans-serif;color:var(--mute)}
+.pad button:disabled{opacity:.3}
+.pad.notes button{color:var(--mute);font-size:20px}
+#su .tools{max-width:520px;margin-inline:auto}
+</style>
+<section id="su" class="game" hidden>
+  <div class="bar"><button class="back" data-back>‹ Menu</button><div class="ttl" id="suTitle">Sudoku</div><div class="tm" id="suT">0:00</div></div>
+  <div class="sug" id="suG"></div>
+  <div class="pad" id="suPad"></div>
+  <div class="tools"><button id="suUndo">Undo</button><button id="suErase">Erase</button><button id="suNotes">Notes</button><button id="suHint">Hint</button><button id="suCheck">Check</button><button id="suNew">New</button></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;background:rgba(30,10,15,.55);display:grid;place-items:center;padding:20px}
+.dlg{background:var(--card);border-radius:24px;padding:28px 22px 22px;max-width:360px;width:100%;text-align:center}
+.dlg h2{font-size:34px;color:var(--acc)}
+.dlg p{color:var(--mute);margin:10px 0 18px}
+.dlg .row{display:grid;gap:8px}
+.dlg button{min-height:48px;border-radius:14px;font-weight:800;background:var(--soft)}
+.dlg button.pri{background:var(--acc);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:11;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;max-width:90vw;text-align:center;transition:opacity .25s;opacity:0;pointer-events:none}
+.toast.show{opacity:1}
+.busy{text-align:center;padding:60px 0;color:var(--mute);font-weight:700}
+</style>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ovH"><h2 id="ovH"></h2><p id="ovP"></p><div class="row" id="ovB"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const PUZ={"easy":{"rows":11,"cols":11,"words":[{"answer":"BROWNIE","clue":"Chewy chocolate square baked in a pan","r":0,"c":1,"dir":"D"},{"answer":"LEMON","clue":"Sour yellow fruit in a meringue pie","r":6,"c":0,"dir":"A"},{"answer":"CANDY","clue":"What trick-or-treaters collect","r":4,"c":4,"dir":"D"},{"answer":"BACON","clue":"Crispy breakfast strips","r":0,"c":1,"dir":"A"},{"answer":"CAKE","clue":"Birthday dessert that holds the candles","r":0,"c":3,"dir":"D"},{"answer":"CUPCAKE","clue":"Single-serving cake topped with frosting","r":4,"c":4,"dir":"A"},{"answer":"HONEY","clue":"Sweet golden syrup made by bees","r":8,"c":0,"dir":"A"},{"answer":"DONUT","clue":"Ring-shaped fried treat with a hole in the middle","r":7,"c":4,"dir":"A"},{"answer":"CHERRY","clue":"Red fruit perched on top of a sundae","r":2,"c":10,"dir":"D"},{"answer":"FUDGE","clue":"Rich chocolate candy cut into squares","r":6,"c":7,"dir":"D"},{"answer":"COOKIE","clue":"Chocolate chip treat for dunking in milk","r":2,"c":0,"dir":"A"},{"answer":"PIZZA","clue":"Cheesy pie cut into slices","r":0,"c":8,"dir":"D"},{"answer":"SUGAR","clue":"Sweet white crystals stirred into coffee","r":9,"c":5,"dir":"A"},{"answer":"PIE","clue":"Dessert with a flaky crust","r":1,"c":7,"dir":"A"}]},"medium":{"rows":13,"cols":13,"words":[{"answer":"CANNOLI","clue":"Sicilian fried shells piped with sweet ricotta","r":6,"c":11,"dir":"D"},{"answer":"LASAGNA","clue":"Layered Italian pasta bake","r":7,"c":5,"dir":"A"},{"answer":"SORBET","clue":"Dairy-free frozen fruit dessert","r":7,"c":7,"dir":"D"},{"answer":"CUSTARD","clue":"Egg-and-milk mixture behind a good flan","r":9,"c":2,"dir":"A"},{"answer":"GELATO","clue":"Italy's take on ice cream","r":5,"c":5,"dir":"D"},{"answer":"BRISKET","clue":"Beef cut smoked low and slow in Texas","r":12,"c":1,"dir":"A"},{"answer":"SCONE","clue":"Teatime bake served with clotted cream","r":6,"c":1,"dir":"A"},{"answer":"BAKLAVA","clue":"Layered phyllo pastry with nuts and honey","r":1,"c":8,"dir":"D"},{"answer":"PAELLA","clue":"Spanish saffron rice dish cooked in a wide pan","r":2,"c":7,"dir":"A"},{"answer":"TIRAMISU","clue":"Italian dessert of coffee-soaked ladyfingers and mascarpone","r":0,"c":1,"dir":"D"},{"answer":"TRUFFLE","clue":"Chocolate ball, or a prized underground fungus","r":0,"c":1,"dir":"A"},{"answer":"ECLAIR","clue":"Long choux pastry with a chocolate glaze","r":4,"c":6,"dir":"A"},{"answer":"CREPE","clue":"Paper-thin French pancake","r":2,"c":0,"dir":"A"},{"answer":"SUSHI","clue":"Japanese dish built on vinegared rice","r":8,"c":3,"dir":"D"},{"answer":"FLAN","clue":"Custard dessert topped with caramel","r":0,"c":12,"dir":"D"}]},"hard":{"rows":14,"cols":14,"words":[{"answer":"PROFITEROLE","clue":"Cream puff that sounds like a good return on investment","r":0,"c":7,"dir":"D"},{"answer":"FRANGIPANE","clue":"Almond cream hidden inside many French tarts","r":4,"c":2,"dir":"A"},{"answer":"PANNACOTTA","clue":"\"Cooked cream\" set with gelatin","r":1,"c":5,"dir":"D"},{"answer":"MADELEINE","clue":"Shell-shaped cake that sent Proust down memory lane","r":10,"c":4,"dir":"A"},{"answer":"CLAFOUTIS","clue":"French baked batter studded with cherries","r":2,"c":3,"dir":"A"},{"answer":"MARZIPAN","clue":"Almond paste sculpted into tiny fruits","r":6,"c":10,"dir":"D"},{"answer":"ZABAGLIONE","clue":"Italian custard whisked over heat with Marsala","r":13,"c":2,"dir":"A"},{"answer":"BEIGNET","clue":"New Orleans fried square buried in powdered sugar","r":5,"c":12,"dir":"D"},{"answer":"MACARON","clue":"French sandwich cookie, not its coconut cousin","r":0,"c":3,"dir":"D"},{"answer":"PAVLOVA","clue":"Meringue dessert named for a Russian ballerina","r":0,"c":7,"dir":"A"},{"answer":"GANACHE","clue":"Chocolate-and-cream glaze","r":6,"c":1,"dir":"A"},{"answer":"GNOCCHI","clue":"Little potato dumplings","r":6,"c":1,"dir":"D"},{"answer":"UMAMI","clue":"The fifth taste","r":0,"c":0,"dir":"A"},{"answer":"ROUX","clue":"Flour-and-fat start to a gumbo","r":8,"c":0,"dir":"A"}]}};
+const $=s=>document.querySelector(s);
+const LV={easy:'Easy',medium:'Medium',hard:'Hard'};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const choice=Object.assign({cw:'easy',su:'easy'},store.get('sp-choice')||{});
+let view='home';
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
+function dialog(h,p,btns){$('#ovH').textContent=h;$('#ovP').textContent=p;const b=$('#ovB');b.innerHTML='';
+  btns.forEach(([l,fn,pri])=>{const e=document.createElement('button');e.textContent=l;if(pri)e.className='pri';e.onclick=()=>{$('#ov').hidden=true;fn&&fn()};b.appendChild(e)});$('#ov').hidden=false}
+function armed(btn,label,fn){if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.textContent=label;fn();return}
+  btn.classList.add('arm');btn.textContent='Tap again';setTimeout(()=>{btn.classList.remove('arm');btn.textContent=label},2500)}
+function show(v){view=v;for(const s of ['home','cw','su'])$('#'+s).hidden=s!==v;window.scrollTo(0,0);if(v==='home')renderHome()}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{view==='cw'?cwSave():suSave();show('home')});
+
+/* ---------- home ---------- */
+function renderHome(){
+  for(const g of ['cw','su']){
+    document.querySelectorAll(`.seg[data-g=${g}] button`).forEach(b=>b.setAttribute('aria-checked',b.dataset.d===choice[g]));
+    const s=store.get(`sp-${g}-${choice[g]}`);
+    $('#'+g+'Play').textContent=(s&&!s.done&&s.t>0)?'Resume '+LV[choice[g]]:'Play '+LV[choice[g]];
+  }
+}
+document.querySelectorAll('.seg').forEach(seg=>seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;choice[seg.dataset.g]=b.dataset.d;store.set('sp-choice',choice);renderHome()});
+$('#cwPlay').onclick=()=>cwOpen(choice.cw);
+$('#suPlay').onclick=()=>suOpen(choice.su);
+
+/* ---------- crossword ---------- */
+const CW={};
+const grid2=(R,C,v)=>Array.from({length:R},()=>Array(C).fill(v));
+function cwOpen(d){
+  const P=PUZ[d],R=P.rows,C=P.cols;Object.assign(CW,{d,P,R,C,sol:grid2(R,C,''),wa:grid2(R,C,-1),wd:grid2(R,C,-1),bad:new Set()});
+  P.words.forEach((w,i)=>{for(let k=0;k<w.answer.length;k++){const r=w.r+(w.dir==='D'?k:0),c=w.c+(w.dir==='A'?k:0);CW.sol[r][c]=w.answer[k];(w.dir==='A'?CW.wa:CW.wd)[r][c]=i}});
+  const starts=[...new Set(P.words.map(w=>w.r*100+w.c))].sort((a,b)=>a-b);
+  P.words.forEach(w=>w.num=starts.indexOf(w.r*100+w.c)+1);
+  CW.order=P.words.map((w,i)=>i).sort((a,b)=>{const A=P.words[a],B=P.words[b];return A.dir<B.dir?-1:A.dir>B.dir?1:A.num-B.num});
+  const s=store.get('sp-cw-'+d);
+  CW.fill=s&&s.fill||grid2(R,C,'');CW.rev=s&&s.rev||grid2(R,C,0);CW.t=s&&s.t||0;CW.done=!!(s&&s.done);
+  const w0=P.words[CW.order[0]];CW.r=w0.r;CW.c=w0.c;CW.dir=w0.dir;
+  const g=$('#cwG');g.style.setProperty('--c',C);g.innerHTML='';CW.els=grid2(R,C,null);
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const e=document.createElement('div');e.className='cell'+(CW.sol[r][c]?'':' x');e.dataset.r=r;e.dataset.c=c;
+    if(CW.sol[r][c]){const n=starts.indexOf(r*100+c);e.innerHTML=(n>=0?`<span class="n">${n+1}</span>`:'')+'<span class="l"></span>'}
+    g.appendChild(e);CW.els[r][c]=e}
+  for(const D of ['A','D'])$('#cw'+D).innerHTML=CW.order.filter(i=>P.words[i].dir===D).map(i=>`<li data-i="${i}"><b>${P.words[i].num}</b><span>${P.words[i].clue}</span></li>`).join('');
+  $('#cwTitle').textContent='Crossword · '+LV[d];$('#cwT').textContent=fmt(CW.t);
+  show('cw');cwPaint();if(CW.done)cwWin(true);
+}
+const cwIdx=()=>{let i=(CW.dir==='A'?CW.wa:CW.wd)[CW.r][CW.c];if(i<0){CW.dir=CW.dir==='A'?'D':'A';i=(CW.dir==='A'?CW.wa:CW.wd)[CW.r][CW.c]}return i};
+const cwCells=i=>{const w=CW.P.words[i];return [...w.answer].map((_,k)=>[w.r+(w.dir==='D'?k:0),w.c+(w.dir==='A'?k:0)])};
+function cwPaint(){
+  const i=cwIdx(),inW=new Set(cwCells(i).map(([r,c])=>r*100+c));
+  for(let r=0;r<CW.R;r++)for(let c=0;c<CW.C;c++){if(!CW.sol[r][c])continue;const e=CW.els[r][c];
+    e.className='cell'+(inW.has(r*100+c)?' hi':'')+(r===CW.r&&c===CW.c?' cur':'')+(CW.bad.has(r*100+c)?' bad':'')+(CW.rev[r][c]?' rv':'');
+    e.lastChild.textContent=CW.fill[r][c]}
+  const w=CW.P.words[i];$('#cwClue').innerHTML='';const b=document.createElement('b');b.textContent=w.num+(w.dir==='A'?' Across':' Down');$('#cwClue').append(b,w.clue);
+  document.querySelectorAll('#cwA li,#cwD li').forEach(li=>{const j=+li.dataset.i;li.classList.toggle('on',j===i);li.classList.toggle('dn',cwCells(j).every(([r,c])=>CW.fill[r][c]))});
+}
+function cwSave(){if(CW.P)store.set('sp-cw-'+CW.d,{fill:CW.fill,rev:CW.rev,t:CW.t,done:CW.done})}
+function cwAfter(){CW.bad.forEach(k=>{const r=k/100|0,c=k%100;if(CW.fill[r][c]===''||CW.fill[r][c]===CW.sol[r][c])CW.bad.delete(k)});cwPaint();cwSave();
+  if(!CW.done&&CW.sol.every((row,r)=>row.every((v,c)=>!v||CW.fill[r][c]===v))){CW.done=true;cwSave();setTimeout(()=>cwWin(false),250)}}
+function cwWin(again){$('#cwIn').blur();dialog(again?'Already solved':'Puzzle solved!',`Crossword · ${LV[CW.d]} in ${fmt(CW.t)}.`,[
+  ['Play again',()=>{store.del('sp-cw-'+CW.d);cwOpen(CW.d)},true],
+  ...(CW.d!=='hard'?[['Try '+(CW.d==='easy'?'Medium':'Hard'),()=>{choice.cw=CW.d==='easy'?'medium':'hard';store.set('sp-choice',choice);cwOpen(choice.cw)}]]:[]),
+  ['Back to menu',()=>show('home')]])}
+function cwJump(k){const o=CW.order,p=o.indexOf(cwIdx()),i=o[(p+k+o.length)%o.length],cs=cwCells(i),e=cs.find(([r,c])=>!CW.fill[r][c])||cs[0];
+  CW.dir=CW.P.words[i].dir;[CW.r,CW.c]=e;cwPaint()}
+function cwType(L){if(CW.done)return;if(!CW.rev[CW.r][CW.c])CW.fill[CW.r][CW.c]=L;
+  const cs=cwCells(cwIdx()),p=cs.findIndex(([r,c])=>r===CW.r&&c===CW.c);
+  if(p<cs.length-1)[CW.r,CW.c]=cs[p+1];else if(cs.some(([r,c])=>!CW.fill[r][c])){const e=cs.find(([r,c])=>!CW.fill[r][c]);[CW.r,CW.c]=e}else{cwJump(1)}cwAfter()}
+function cwBack(){if(CW.done)return;const cs=cwCells(cwIdx()),p=cs.findIndex(([r,c])=>r===CW.r&&c===CW.c);
+  if(CW.fill[CW.r][CW.c]&&!CW.rev[CW.r][CW.c])CW.fill[CW.r][CW.c]='';
+  else if(p>0){[CW.r,CW.c]=cs[p-1];if(!CW.rev[CW.r][CW.c])CW.fill[CW.r][CW.c]=''}cwAfter()}
+function cwMove(dr,dc){const nd=dc?'A':'D';if(CW.dir!==nd&&(nd==='A'?CW.wa:CW.wd)[CW.r][CW.c]>=0){CW.dir=nd;return cwPaint()}
+  let r=CW.r+dr,c=CW.c+dc;while(r>=0&&c>=0&&r<CW.R&&c<CW.C){if(CW.sol[r][c]){CW.r=r;CW.c=c;if((nd==='A'?CW.wa:CW.wd)[r][c]>=0)CW.dir=nd;break}r+=dr;c+=dc}cwPaint()}
+const cwIn=$('#cwIn');
+function cwFocus(){cwIn.value=' ';try{cwIn.focus({preventScroll:true});cwIn.setSelectionRange(1,1)}catch(e){}}
+$('#cwG').addEventListener('click',e=>{const t=e.target.closest('.cell');if(!t||t.classList.contains('x'))return;const r=+t.dataset.r,c=+t.dataset.c;
+  if(r===CW.r&&c===CW.c&&document.activeElement===cwIn){const o=CW.dir==='A'?'D':'A';if((o==='A'?CW.wa:CW.wd)[r][c]>=0)CW.dir=o}else{CW.r=r;CW.c=c}cwPaint();cwFocus()});
+cwIn.addEventListener('keydown',e=>{const k=e.key;
+  if(/^[a-z]$/i.test(k)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();cwType(k.toUpperCase())}
+  else if(k==='Backspace'||k==='Delete'){e.preventDefault();cwBack()}
+  else if(k==='ArrowLeft'){e.preventDefault();cwMove(0,-1)}else if(k==='ArrowRight'){e.preventDefault();cwMove(0,1)}
+  else if(k==='ArrowUp'){e.preventDefault();cwMove(-1,0)}else if(k==='ArrowDown'){e.preventDefault();cwMove(1,0)}
+  else if(k==='Tab'||k==='Enter'){e.preventDefault();cwJump(e.shiftKey?-1:1)}
+  else if(k===' '){e.preventDefault();CW.dir=CW.dir==='A'?'D':'A';cwPaint()}});
+cwIn.addEventListener('input',()=>{const v=cwIn.value;if(v.length===0)cwBack();else{const m=v.replace(/[^a-z]/gi,'');if(m)cwType(m.slice(-1).toUpperCase())}cwIn.value=' ';try{cwIn.setSelectionRange(1,1)}catch(e){}});
+$('#cwClue').onclick=()=>{const o=CW.dir==='A'?'D':'A';if((o==='A'?CW.wa:CW.wd)[CW.r][CW.c]>=0){CW.dir=o;cwPaint()}cwFocus()};
+$('#cwPrev').onclick=()=>{cwJump(-1);cwFocus()};$('#cwNext').onclick=()=>{cwJump(1);cwFocus()};
+document.querySelectorAll('#cwA,#cwD').forEach(ol=>ol.onclick=e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i,w=CW.P.words[i];CW.dir=w.dir;const cs=cwCells(i);[CW.r,CW.c]=cs.find(([r,c])=>!CW.fill[r][c])||cs[0];cwPaint();window.scrollTo({top:0,behavior:'smooth'});cwFocus()});
+$('#cwCheck').onclick=()=>{if(CW.done)return;let n=0;for(let r=0;r<CW.R;r++)for(let c=0;c<CW.C;c++)if(CW.fill[r][c]&&CW.fill[r][c]!==CW.sol[r][c]){CW.bad.add(r*100+c);n++}
+  cwPaint();toast(n?`${n} letter${n>1?'s':''} not quite right`:'Everything so far is correct')};
+$('#cwRevW').onclick=()=>{if(CW.done)return;for(const [r,c] of cwCells(cwIdx())){if(CW.fill[r][c]!==CW.sol[r][c]){CW.fill[r][c]=CW.sol[r][c];CW.rev[r][c]=1}}cwAfter()};
+$('#cwRevA').onclick=e=>armed(e.currentTarget,'Reveal all',()=>{for(let r=0;r<CW.R;r++)for(let c=0;c<CW.C;c++)if(CW.sol[r][c]&&CW.fill[r][c]!==CW.sol[r][c]){CW.fill[r][c]=CW.sol[r][c];CW.rev[r][c]=1}cwAfter()});
+$('#cwClr').onclick=e=>armed(e.currentTarget,'Clear',()=>{CW.fill=grid2(CW.R,CW.C,'');CW.rev=grid2(CW.R,CW.C,0);CW.bad.clear();CW.done=false;CW.t=0;cwAfter()});
+
+/* ---------- sudoku engine ---------- */
+const BOX=i=>((i/27|0)*3+(i%9/3|0)),PEERS=[...Array(81)].map((_,i)=>[...Array(81).keys()].filter(j=>j!==i&&(j%9===i%9||(j/9|0)===(i/9|0)||BOX(j)===BOX(i))));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cand=(g,i)=>{let m=0x3fe;for(const j of PEERS[i])m&=~(1<<g[j]);return m};
+function count(g,lim){let best=-1,bm=0,bc=10;for(let i=0;i<81;i++)if(!g[i]){const m=cand(g,i);let c=0;for(let x=m;x;x&=x-1)c++;if(c<bc){bc=c;best=i;bm=m;if(!c)return 0}}
+  if(best<0)return 1;let n=0;for(let d=1;d<=9;d++)if(bm>>d&1){g[best]=d;n+=count(g,lim-n);if(n>=lim)break}g[best]=0;return n}
+function fill(g){const i=g.indexOf(0);if(i<0)return true;const m=cand(g,i);for(const d of shuf([1,2,3,4,5,6,7,8,9]))if(m>>d&1){g[i]=d;if(fill(g))return true}g[i]=0;return false}
+const UNITS=[];for(let k=0;k<9;k++){UNITS.push([...Array(9)].map((_,j)=>k*9+j),[...Array(9)].map((_,j)=>j*9+k),[...Array(9)].map((_,j)=>((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3))}
+function singles(p){const g=p.slice();let prog=true;while(prog){prog=false;
+  for(let i=0;i<81;i++)if(!g[i]){const m=cand(g,i);if(!m)return false;if(!(m&(m-1))){g[i]=Math.log2(m);prog=true}}
+  for(const u of UNITS)for(let d=1;d<=9;d++){let at=-1,n=0;for(const i of u){if(g[i]===d){n=-9;break}if(!g[i]&&cand(g,i)>>d&1){n++;at=i}}if(n===1){g[at]=d;prog=true}}}
+  return g.every(v=>v)}
+function makeSudoku(d){const target={easy:40,medium:30,hard:22}[d];let last;
+  for(let a=0;a<25;a++){const sol=Array(81).fill(0);fill(sol);const p=sol.slice();let giv=81;
+    for(const i of shuf([...Array(81).keys()])){if(giv<=target)break;const v=p[i];p[i]=0;
+      if(count(p.slice(),2)!==1||(d!=='hard'&&!singles(p)))p[i]=v;else giv--}
+    last={p,sol};if(d!=='hard'||!singles(p))break}
+  return last}
+
+/* ---------- sudoku UI ---------- */
+const SU={};
+function suOpen(d,fresh){
+  const s=!fresh&&store.get('sp-su-'+d);$('#suTitle').textContent='Sudoku · '+LV[d];show('su');
+  if(s&&s.p){Object.assign(SU,s,{d,sel:-1,notesOn:false,undo:[],bad:new Set()});suBuild();if(SU.done)suWin(true);return}
+  $('#suG').innerHTML='<div class="busy" style="grid-column:1/-1">Baking a fresh puzzle…</div>';
+  setTimeout(()=>{const {p,sol}=makeSudoku(d);Object.assign(SU,{d,p,sol,v:p.slice(),n:Array(81).fill(0),t:0,done:false,hints:0,sel:-1,notesOn:false,undo:[],bad:new Set()});suSave();suBuild()},40)}
+function suBuild(){const g=$('#suG');g.innerHTML='';SU.els=[];
+  for(let i=0;i<81;i++){const e=document.createElement('div');e.dataset.i=i;g.appendChild(e);SU.els.push(e)}
+  $('#suPad').innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}">${d}<small></small></button>`).join('');
+  $('#suT').textContent=fmt(SU.t);suPaint()}
+function suPaint(){const s=SU.sel,sv=s>=0?SU.v[s]:0,cnt=Array(10).fill(0);SU.v.forEach(x=>cnt[x]++);
+  for(let i=0;i<81;i++){const e=SU.els[i],v=SU.v[i],r=i/9|0,c=i%9;
+    const conf=v&&PEERS[i].some(j=>SU.v[j]===v);
+    e.className='sc'+(c%3===2&&c<8?' br':'')+(r%3===2&&r<8?' bb':'')+(SU.p[i]?' g':'')+(s>=0&&PEERS[s].includes(i)?' peer':'')+(sv&&v===sv?' same':'')+(i===s?' sel':'')+(conf&&!SU.p[i]?' conf':'')+(SU.bad.has(i)?' bad':'');
+    e.innerHTML=v?v:(SU.n[i]?'<div class="nt">'+[1,2,3,4,5,6,7,8,9].map(d=>`<span>${SU.n[i]>>d&1?d:''}</span>`).join('')+'</div>':'')}
+  $('#suPad').classList.toggle('notes',SU.notesOn);$('#suNotes').classList.toggle('on',SU.notesOn);
+  document.querySelectorAll('#suPad button').forEach(b=>{const d=+b.dataset.d,left=9-cnt[d];b.lastChild.textContent=left>0?left:'';b.disabled=left<=0&&!SU.notesOn})}
+function suSave(){if(SU.p)store.set('sp-su-'+SU.d,{p:SU.p,sol:SU.sol,v:SU.v,n:SU.n,t:SU.t,done:SU.done,hints:SU.hints})}
+function suSet(i,v,n,grp){const ch=[i,SU.v[i],SU.n[i]];if(grp)grp.push(ch);else SU.undo.push([ch]);SU.v[i]=v;SU.n[i]=n;SU.bad.delete(i)}
+function suAfter(){suPaint();suSave();if(!SU.done&&SU.v.every((x,i)=>x===SU.sol[i])){SU.done=true;suSave();setTimeout(()=>suWin(false),250)}}
+function suWin(again){dialog(again?'Already solved':'Sudoku solved!',`${LV[SU.d]} in ${fmt(SU.t)}`+(SU.hints?` with ${SU.hints} hint${SU.hints>1?'s':''}.`:', no hints!'),[
+  ['New '+LV[SU.d]+' puzzle',()=>suOpen(SU.d,true),true],
+  ...(SU.d!=='hard'?[['Try '+(SU.d==='easy'?'Medium':'Hard'),()=>{choice.su=SU.d==='easy'?'medium':'hard';store.set('sp-choice',choice);suOpen(choice.su)}]]:[]),
+  ['Back to menu',()=>show('home')]])}
+function suInput(d){const i=SU.sel;if(SU.done||i<0||SU.p[i])return;
+  if(SU.notesOn){if(SU.v[i])return;suSet(i,0,SU.n[i]^(1<<d))}
+  else if(SU.v[i]===d)suSet(i,0,0);
+  else{const grp=[];suSet(i,d,0,grp);for(const j of PEERS[i])if(SU.n[j]>>d&1)suSet(j,0,SU.n[j]&~(1<<d),grp);SU.undo.push(grp)}
+  suAfter()}
+$('#suG').addEventListener('click',e=>{const t=e.target.closest('.sc');if(!t)return;SU.sel=+t.dataset.i;suPaint()});
+$('#suPad').addEventListener('click',e=>{const b=e.target.closest('button');if(b)suInput(+b.dataset.d)});
+$('#suNotes').onclick=()=>{SU.notesOn=!SU.notesOn;suPaint()};
+$('#suErase').onclick=()=>{const i=SU.sel;if(SU.done||i<0||SU.p[i])return;suSet(i,0,0);suAfter()};
+$('#suUndo').onclick=()=>{if(SU.done)return;const g=SU.undo.pop();if(!g)return toast('Nothing to undo');
+  for(const [i,v,n] of g.reverse()){SU.v[i]=v;SU.n[i]=n;SU.sel=i}suPaint();suSave()};
+$('#suHint').onclick=()=>{if(SU.done)return;let i=SU.sel;if(i<0||SU.v[i]===SU.sol[i]){i=SU.v.findIndex((x,k)=>x!==SU.sol[k]);if(i<0)return}
+  SU.sel=i;SU.hints++;suSet(i,SU.sol[i],0);SU.undo.pop();toast('Hint placed');suAfter()};
+$('#suCheck').onclick=()=>{if(SU.done)return;let n=0;SU.v.forEach((x,i)=>{if(x&&x!==SU.sol[i]){SU.bad.add(i);n++}});suPaint();toast(n?`${n} number${n>1?'s':''} not right`:'No mistakes so far')};
+$('#suNew').onclick=e=>armed(e.currentTarget,'New',()=>suOpen(SU.d,true));
+document.addEventListener('keydown',e=>{if(view!=='su'||!$('#ov').hidden||SU.sel<0&&!/^Arrow/.test(e.key))return;const k=e.key;
+  if(/^[1-9]$/.test(k))suInput(+k);else if(k==='Backspace'||k==='Delete'||k==='0')$('#suErase').click();
+  else if(k==='n'||k==='N')$('#suNotes').click();
+  else if(/^Arrow/.test(k)){e.preventDefault();let i=SU.sel<0?40:SU.sel;i=k==='ArrowLeft'?i-(i%9?1:0):k==='ArrowRight'?i+(i%9<8?1:0):k==='ArrowUp'?(i>8?i-9:i):(i<72?i+9:i);SU.sel=i;suPaint()}});
+
+/* ---------- timer ---------- */
+setInterval(()=>{if(document.hidden||!$('#ov').hidden)return;
+  if(view==='cw'&&CW.P&&!CW.done){CW.t++;$('#cwT').textContent=fmt(CW.t);if(CW.t%5===0)cwSave()}
+  if(view==='su'&&SU.p&&!SU.done){SU.t++;$('#suT').textContent=fmt(SU.t);if(SU.t%5===0)suSave()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cwSave();suSave()}});
+renderHome();
+}
+</script>
+</body>
+</html>
