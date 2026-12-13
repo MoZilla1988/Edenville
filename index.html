@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
   </svg>
   <div class="hero">
     <h1>Edenville</h1>
-    <p>A food-and-dessert crossword and a freshly baked sudoku. Pick a level for each, then dig in. Your progress is saved on this device.</p>
+    <p>A food-and-dessert crossword, a freshly baked sudoku and a winding word hunt. Pick a level for each, then dig in. Your progress is saved on this device.</p>
   </div>
   <div class="cards">
     <article class="card">
@@ -79,6 +79,17 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
           <button role="radio" data-d="easy">Easy<small>40 clues</small></button><button role="radio" data-d="medium">Medium<small>30 clues</small></button><button role="radio" data-d="hard">Hard<small>~25 clues</small></button>
         </div></div>
       <button class="play" id="suPlay">Play</button>
+    </article>
+    <article class="card">
+      <div class="top">
+        <svg viewBox="0 0 76 76" aria-hidden="true"><rect x="3" y="3" width="70" height="70" rx="12" fill="var(--soft)"/><g fill="var(--card)"><rect x="12" y="12" width="15" height="15" rx="4"/><rect x="30.5" y="12" width="15" height="15" rx="4"/><rect x="49" y="12" width="15" height="15" rx="4"/><rect x="12" y="30.5" width="15" height="15" rx="4"/><rect x="30.5" y="30.5" width="15" height="15" rx="4" fill="var(--line)"/><rect x="49" y="30.5" width="15" height="15" rx="4"/><rect x="12" y="49" width="15" height="15" rx="4"/><rect x="30.5" y="49" width="15" height="15" rx="4"/><rect x="49" y="49" width="15" height="15" rx="4"/></g><path d="M19.5 19.5H56.5V38M19.5 38V56.5H56.5" fill="none" stroke="var(--acc)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/></svg>
+        <div><h2>Winding Words</h2><p>Trace hidden food words through the grid. Every letter is used once.</p></div>
+      </div>
+      <div><div class="lbl" id="wdL">Difficulty</div>
+        <div class="seg" role="radiogroup" aria-labelledby="wdL" data-g="wd">
+          <button role="radio" data-d="easy">Easy<small>5×5</small></button><button role="radio" data-d="medium">Medium<small>6×6</small></button><button role="radio" data-d="hard">Hard<small>7×7</small></button>
+        </div></div>
+      <button class="play" id="wdPlay">Play</button>
     </article>
   </div>
   <p class="note">Tip: on a phone, tap a crossword square to bring up the keyboard.</p>
@@ -169,6 +180,41 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .toast.show{opacity:1}
 .busy{text-align:center;padding:60px 0;color:var(--mute);font-weight:700}
 </style>
+<style>
+.wdh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;max-width:440px;margin:0 auto 10px;color:var(--mute);font-weight:700}
+.wdh b{color:var(--acc);font-family:Fredoka,sans-serif;font-size:20px;font-weight:600}
+.wdb{position:relative;max-width:440px;margin:0 auto;aspect-ratio:var(--c)/var(--r);touch-action:none;user-select:none;-webkit-user-select:none;--sz:calc(min(100vw - 28px,440px)/var(--c))}
+.wdb svg{position:absolute;inset:0;width:100%;height:100%}
+.wdb .tile{fill:var(--card);stroke:var(--soft);stroke-width:.03}
+.wdb .wall{fill:var(--line);opacity:.8}
+.wdb .ln{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:.52}
+.wdb .cur{stroke:var(--acc2);opacity:.9}
+.wdb .hint{fill:none;stroke:var(--acc);stroke-width:.07;stroke-dasharray:.12 .08}
+.wdl{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--c),1fr);pointer-events:none}
+.wdl div{display:grid;place-items:center;font:600 calc(var(--sz)*.46)/1 Fredoka,sans-serif;color:var(--ink)}
+.wdl div.u{color:#fff}
+:root[data-theme=dark] .wdl div.u{color:#1c110e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wdl div.u{color:#1c110e}}
+.wdw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:440px;margin:14px auto 0}
+.wdw span{padding:6px 10px;white-space:pre;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--soft);font:600 17px/1 Fredoka,sans-serif;letter-spacing:.12em;color:var(--mute)}
+.wdw span.f{color:#fff;box-shadow:none}
+:root[data-theme=dark] .wdw span.f{color:#1c110e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .wdw span.f{color:#1c110e}}
+.wdcur{text-align:center;min-height:30px;margin-top:10px;font:600 22px/30px Fredoka,sans-serif;letter-spacing:.14em;color:var(--acc)}
+#wd .tools{max-width:440px;margin-inline:auto}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shk .25s 2}
+</style>
+<section id="wd" class="game" hidden>
+  <div class="bar"><button class="back" data-back>‹ Menu</button><div class="ttl" id="wdTitle">Winding Words</div><div class="tm" id="wdT">0:00</div></div>
+  <div class="wdh"><span>Theme: <b id="wdTheme"></b></span><span id="wdKind"></span></div>
+  <div class="wdb" id="wdB"></div>
+  <div class="wdcur" id="wdCur"></div>
+  <div class="wdw" id="wdW"></div>
+  <div class="tools"><button id="wdHint">Hint</button><button id="wdClr">Clear</button><button id="wdNew">New</button></div>
+  <p class="note" style="padding-top:6px">Drag through letters (up, down, left, right) to spell a word, or tap them one by one. Tap a found word to remove it.</p>
+</section>
+
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="ovH"><h2 id="ovH"></h2><p id="ovP"></p><div class="row" id="ovB"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -179,7 +225,7 @@ const $=s=>document.querySelector(s);
 const LV={easy:'Easy',medium:'Medium',hard:'Hard'};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-const choice=Object.assign({cw:'easy',su:'easy'},store.get('sp-choice')||{});
+const choice=Object.assign({cw:'easy',su:'easy',wd:'easy'},store.get('sp-choice')||{});
 let view='home';
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2200)}
@@ -187,12 +233,12 @@ function dialog(h,p,btns){$('#ovH').textContent=h;$('#ovP').textContent=p;const 
   btns.forEach(([l,fn,pri])=>{const e=document.createElement('button');e.textContent=l;if(pri)e.className='pri';e.onclick=()=>{$('#ov').hidden=true;fn&&fn()};b.appendChild(e)});$('#ov').hidden=false}
 function armed(btn,label,fn){if(btn.classList.contains('arm')){btn.classList.remove('arm');btn.textContent=label;fn();return}
   btn.classList.add('arm');btn.textContent='Tap again';setTimeout(()=>{btn.classList.remove('arm');btn.textContent=label},2500)}
-function show(v){view=v;for(const s of ['home','cw','su'])$('#'+s).hidden=s!==v;window.scrollTo(0,0);if(v==='home')renderHome()}
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{view==='cw'?cwSave():suSave();show('home')});
+function show(v){view=v;for(const s of ['home','cw','su','wd'])$('#'+s).hidden=s!==v;window.scrollTo(0,0);if(v==='home')renderHome()}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{view==='cw'?cwSave():view==='su'?suSave():wdSave();show('home')});
 
 /* ---------- home ---------- */
 function renderHome(){
-  for(const g of ['cw','su']){
+  for(const g of ['cw','su','wd']){
     document.querySelectorAll(`.seg[data-g=${g}] button`).forEach(b=>b.setAttribute('aria-checked',b.dataset.d===choice[g]));
     const s=store.get(`sp-${g}-${choice[g]}`);
     $('#'+g+'Play').textContent=(s&&!s.done&&s.t>0)?'Resume '+LV[choice[g]]:'Play '+LV[choice[g]];
@@ -201,6 +247,7 @@ function renderHome(){
 document.querySelectorAll('.seg').forEach(seg=>seg.onclick=e=>{const b=e.target.closest('button');if(!b)return;choice[seg.dataset.g]=b.dataset.d;store.set('sp-choice',choice);renderHome()});
 $('#cwPlay').onclick=()=>cwOpen(choice.cw);
 $('#suPlay').onclick=()=>suOpen(choice.su);
+$('#wdPlay').onclick=()=>wdOpen(choice.wd);
 
 /* ---------- crossword ---------- */
 const CW={};
@@ -334,11 +381,129 @@ document.addEventListener('keydown',e=>{if(view!=='su'||!$('#ov').hidden||SU.sel
   else if(k==='n'||k==='N')$('#suNotes').click();
   else if(/^Arrow/.test(k)){e.preventDefault();let i=SU.sel<0?40:SU.sel;i=k==='ArrowLeft'?i-(i%9?1:0):k==='ArrowRight'?i+(i%9<8?1:0):k==='ArrowUp'?(i>8?i-9:i):(i<72?i+9:i);SU.sel=i;suPaint()}});
 
+/* ---------- winding words engine (shared with tests) ---------- */
+const WD_THEMES={
+"Desserts":"CAKE PIE TART FUDGE MOUSSE SCONE CREPE ECLAIR TRIFLE COOKIE BROWNIE MUFFIN DONUT SUNDAE CUSTARD PUDDING GELATO SORBET CHURRO WAFFLE TOFFEE CARAMEL MERINGUE PASTRY CANDY FLAN COBBLER",
+"Bakery":"BREAD BAGEL ROLL BUN LOAF CROISSANT BRIOCHE PRETZEL BISCUIT DANISH STRUDEL SCONE MUFFIN RYE CRUST DOUGH YEAST FLOUR TWIST BAGUETTE PITA FOCACCIA CRUMB OVEN",
+"Fruit":"APPLE PEAR PLUM MANGO LEMON LIME GRAPE PEACH CHERRY BANANA KIWI MELON ORANGE PAPAYA GUAVA FIG DATE BERRY OLIVE APRICOT COCONUT",
+"Breakfast":"EGGS BACON TOAST PANCAKE WAFFLE CEREAL OATMEAL GRITS HASH SAUSAGE OMELET YOGURT JUICE COFFEE MUFFIN BAGEL SYRUP BUTTER JAM CREPE GRANOLA",
+"Italian":"PASTA PIZZA RISOTTO LASAGNA GNOCCHI PESTO RAVIOLI TIRAMISU GELATO CANNOLI SALAMI POLENTA RICOTTA BASIL OLIVE PENNE ORZO BRUSCHETTA BISCOTTI CALZONE PANINI",
+"Veggies":"CARROT ONION GARLIC PEPPER POTATO TOMATO SPINACH CELERY LETTUCE CABBAGE RADISH TURNIP SQUASH PEAS BEAN CORN KALE LEEK BEET YAM OKRA BROCCOLI",
+"Snacks":"CHIPS NACHOS POPCORN PRETZEL NUTS CRACKER JERKY SALSA DIP HUMMUS CANDY COOKIE TRAIL OLIVES FRIES WINGS SLIDER CHEESE GUMMY TOFFEE MINTS",
+"Spices":"SALT PEPPER CUMIN SAGE MINT BASIL THYME CLOVE GINGER NUTMEG PAPRIKA OREGANO DILL MACE ANISE FENNEL CHILI CURRY SAFFRON VANILLA CINNAMON",
+"World Food":"SUSHI TACO PAELLA CURRY RAMEN KEBAB FALAFEL BURRITO DUMPLING PHO GYRO TAMALE PIEROGI BAKLAVA KIMCHI SATAY NAAN EMPANADA BIBIMBAP CHOWDER GUMBO",
+"Cheese":"BRIE FETA GOUDA EDAM SWISS CHEDDAR RICOTTA PARMESAN GRUYERE CAMEMBERT HAVARTI ASIAGO COLBY QUESO PANEER HALLOUMI BURRATA MOZZARELLA STILTON MUENSTER"};
+const WD_CFG={easy:{R:5,C:5,k:[3,4],w:[1,4]},medium:{R:6,C:6,k:[4,6],w:[2,6]},hard:{R:7,C:7,k:[6,8],w:[3,7]}};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeWend(d,seed){
+  const {R,C,k:[k0,k1],w:[w0,w1]}=WD_CFG[d],N=R*C,rnd=rng(seed),ri=n=>rnd()*n|0;
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+  const nb=i=>{const r=i/C|0,c=i%C,o=[];if(r)o.push(i-C);if(r<R-1)o.push(i+C);if(c)o.push(i-1);if(c<C-1)o.push(i+1);return o};
+  const names=Object.keys(WD_THEMES);
+  for(let att=0;att<300;att++){
+    const theme=names[ri(names.length)],pool=sh(WD_THEMES[theme].split(' ').filter(w=>w.length>=3&&w.length<=8));
+    const k=k0+ri(k1-k0+1),words=pool.slice(0,k),walls=N-words.reduce((s,w)=>s+w.length,0);
+    if(walls<w0||walls>w1)continue;
+    const g=Array(N).fill(-1),paths=[],used=Array(k).fill(false);let left=walls,placed=0,nodes=0;
+    const ok=()=>{const rem=words.filter((w,j)=>!used[j]);if(!rem.length)return g.filter(v=>v===-1).length===left;
+      const mn=Math.min(...rem.map(w=>w.length)),seen=new Set();let small=0;
+      for(let i=0;i<N;i++)if(g[i]===-1&&!seen.has(i)){let s=0;const st=[i];seen.add(i);while(st.length){const x=st.pop();s++;for(const y of nb(x))if(g[y]===-1&&!seen.has(y)){seen.add(y);st.push(y)}}if(s<mn)small+=s}
+      return small<=left};
+    const rec=()=>{if(++nodes>6000)return false;const i=g.indexOf(-1);if(i<0)return placed===k;
+      const opts=sh([...(left>0?['W']:[]),...words.map((w,j)=>j).filter(j=>!used[j])]);
+      for(const o of opts){
+        if(o==='W'){g[i]=-2;left--;if(ok()&&rec())return true;g[i]=-1;left++;continue}
+        const w=words[o],path=[i];g[i]=o;used[o]=true;placed++;
+        const walk=()=>{if(path.length===w.length){if(ok()&&rec()){paths[o]=path.slice();return true}return false}
+          for(const y of sh(nb(path[path.length-1])))if(g[y]===-1){g[y]=o;path.push(y);if(walk())return true;path.pop();g[y]=-1}return false};
+        if(walk())return true;g[i]=-1;used[o]=false;placed--}
+      return false};
+    if(!rec())continue;
+    const letters=Array(N).fill('');paths.forEach((p,j)=>p.forEach((c,x)=>letters[c]=words[j][x]));
+    // skip puzzles where any word lies in one straight line (too easy to spot)
+    if(paths.some(p=>p.every(c=>(c/C|0)===(p[0]/C|0))||p.every(c=>c%C===p[0]%C))&&att<200)continue;
+    return {R,C,theme,letters,words:words.map((w,j)=>({w,path:paths[j]}))}
+  }
+  return null}
+
+/* ---------- winding words UI ---------- */
+const WDC=['#d43b6a','#e08a1e','#2a9d8f','#7b61ff','#3a86ff','#e76f51','#4f9d2d','#b5179e'];
+const WD={};
+const today=()=>{const n=new Date();return n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate()};
+const daySeed=d=>today()*10+['easy','medium','hard'].indexOf(d);
+function wdOpen(d,fresh){
+  const s=store.get('sp-wd-'+d);let st;
+  if(!fresh&&s&&(!s.daily||s.seed===daySeed(d)))st=s;
+  else st=fresh?{seed:(Math.random()*2**31)|0,daily:false}:{seed:daySeed(d),daily:true};
+  const P=makeWend(d,st.seed);
+  Object.assign(WD,{d,P,seed:st.seed,daily:st.daily,found:st.found||[],t:st.t||0,done:!!st.done,hints:st.hints||0,hl:st.hl||{},path:[],tap:false});
+  $('#wdTitle').textContent='Words · '+LV[d];$('#wdTheme').textContent=P.theme;
+  const dt=new Date();$('#wdKind').textContent=WD.daily?'Daily · '+dt.toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Bonus puzzle';
+  const b=$('#wdB');b.style.setProperty('--c',P.C);b.style.setProperty('--r',P.R);
+  $('#wdT').textContent=fmt(WD.t);show('wd');wdPaint();if(WD.done)wdWin(true)}
+const wdUsed=()=>{const u={};WD.found.forEach((f,k)=>f.path.forEach(c=>u[c]=k));return u};
+function wdPaint(){const {R,C,letters,words}=WD.P,u=wdUsed();
+  const pt=p=>p.map(c=>`${c%C+.5},${(c/C|0)+.5}`).join(' ');
+  let h=`<svg viewBox="0 0 ${C} ${R}" aria-hidden="true">`;
+  for(let i=0;i<R*C;i++)h+=`<rect class="${letters[i]?'tile':'wall'}" x="${i%C+.06}" y="${(i/C|0)+.06}" width=".88" height=".88" rx=".2"/>`;
+  WD.found.forEach((f,k)=>{h+=f.path.length>1?`<polyline class="ln" stroke="${WDC[f.t%WDC.length]}" points="${pt(f.path)}"/>`:'';
+    f.path.forEach(c=>h+=`<rect x="${c%C+.14}" y="${(c/C|0)+.14}" width=".72" height=".72" rx=".36" fill="${WDC[f.t%WDC.length]}"/>`)});
+  if(WD.path.length)h+=`<polyline class="ln cur" points="${pt(WD.path)}"/>`+WD.path.map(c=>`<circle cx="${c%C+.5}" cy="${(c/C|0)+.5}" r=".34" fill="var(--acc2)"/>`).join('');
+  const fd=new Set(WD.found.map(f=>f.t));
+  words.forEach((w,t)=>{if(WD.hl[t]&&!fd.has(t)){const c=w.path[0];h+=`<rect class="hint" x="${c%C+.1}" y="${(c/C|0)+.1}" width=".8" height=".8" rx=".22"/>`}});
+  h+='</svg><div class="wdl">'+letters.map((L,i)=>`<div class="${u[i]!==undefined?'u':''}">${L}</div>`).join('')+'</div>';
+  $('#wdB').innerHTML=h;
+  $('#wdCur').textContent=WD.path.map(c=>letters[c]).join('');
+  $('#wdW').innerHTML=words.map((w,t)=>{const f=fd.has(t);return `<span class="${f?'f':''}"${f?` style="background:${WDC[t%WDC.length]}"`:''}>${f?w.w:[...w.w].map((ch,i)=>i===0&&WD.hl[t]?ch:'_').join(' ')}</span>`}).join('')}
+function wdSave(){if(WD.P)store.set('sp-wd-'+WD.d,{seed:WD.seed,daily:WD.daily,found:WD.found,t:WD.t,done:WD.done,hints:WD.hints,hl:WD.hl})}
+function wdTry(path,loud){const word=path.map(c=>WD.P.letters[c]).join(''),fd=new Set(WD.found.map(f=>f.t));
+  const t=WD.P.words.findIndex((w,j)=>!fd.has(j)&&w.w===word);
+  if(t>=0){WD.found.push({t,path:path.slice()});WD.path=[];WD.tap=false;wdPaint();wdSave();
+    if(WD.found.length===WD.P.words.length){WD.done=true;wdSave();setTimeout(()=>wdWin(false),350)}return true}
+  if(loud&&path.length>1){if(WD.P.words.some(w=>w.w===word))toast('Already found');else{const b=$('#wdCur');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}}
+  return false}
+function wdWin(again){dialog(again?'Already solved':'All words found!',`${WD.P.theme} · ${LV[WD.d]} in ${fmt(WD.t)}`+(WD.hints?` with ${WD.hints} hint${WD.hints>1?'s':''}.`:', no hints!'),[
+  ['New '+LV[WD.d]+' puzzle',()=>wdOpen(WD.d,true),true],
+  ...(WD.d!=='hard'?[['Try '+(WD.d==='easy'?'Medium':'Hard'),()=>{choice.wd=WD.d==='easy'?'medium':'hard';store.set('sp-choice',choice);wdOpen(choice.wd)}]]:[]),
+  ['Back to menu',()=>show('home')]])}
+const wdAdj=(a,b)=>{const C=WD.P.C;return Math.abs(a-b)===C||(Math.abs(a-b)===1&&(a/C|0)===(b/C|0))};
+function wdCell(e,strict){const r=$('#wdB').getBoundingClientRect(),{R,C}=WD.P,fx=(e.clientX-r.left)/r.width*C,fy=(e.clientY-r.top)/r.height*R;
+  if(fx<0||fy<0||fx>=C||fy>=R)return -1;const c=fx|0,rr=fy|0;
+  if(strict){const dx=fx-c-.5,dy=fy-rr-.5;if(dx*dx+dy*dy>.16)return -1}return rr*C+c}
+let wdDown=null;
+const wdB=$('#wdB');
+wdB.addEventListener('pointerdown',e=>{if(WD.done)return;const i=wdCell(e,false);if(i<0||!WD.P.letters[i])return;
+  e.preventDefault();try{wdB.setPointerCapture(e.pointerId)}catch(_){}
+  const u=wdUsed();wdDown={i,moved:false,used:u[i]};if(u[i]!==undefined)return;
+  const p=WD.path,last=p[p.length-1];
+  if(WD.tap&&p.length&&i===last){wdTry(p,true);WD.path=[];WD.tap=false;wdDown.done=true;wdPaint();return}
+  if(WD.tap&&p.length&&wdAdj(last,i)&&!p.includes(i)){p.push(i);wdDown.ext=true}
+  else if(WD.tap&&p.length>1&&i===p[p.length-2]){p.pop();wdDown.ext=true}
+  else{WD.path=[i]}
+  wdPaint()});
+wdB.addEventListener('pointermove',e=>{if(!wdDown||wdDown.used!==undefined||wdDown.done)return;const i=wdCell(e,true),p=WD.path;if(i<0||!p.length)return;const last=p[p.length-1];if(i===last)return;
+  if(p.length>1&&i===p[p.length-2]){p.pop();wdDown.moved=true;wdPaint();return}
+  if(WD.P.letters[i]&&wdAdj(last,i)&&!p.includes(i)&&wdUsed()[i]===undefined){p.push(i);wdDown.moved=true;wdPaint()}});
+const wdUp=e=>{if(!wdDown)return;const d=wdDown;wdDown=null;if(d.done)return;
+  if(d.used!==undefined){if(!d.moved){const f=WD.found[d.used];WD.found.splice(d.used,1);WD.path=[];WD.tap=false;toast('Removed '+WD.P.words[f.t].w);wdPaint();wdSave()}return}
+  if(d.moved){wdTry(WD.path,true);WD.path=[];WD.tap=false;wdPaint()}
+  else{WD.tap=true;if(!wdTry(WD.path,false))wdPaint()}};
+wdB.addEventListener('pointerup',wdUp);wdB.addEventListener('pointercancel',()=>{wdDown=null});
+$('#wdHint').onclick=()=>{if(WD.done)return;const fd=new Set(WD.found.map(f=>f.t)),un=WD.P.words.map((w,t)=>t).filter(t=>!fd.has(t));
+  const t=un.find(t=>!WD.hl[t]);
+  if(t!==undefined){WD.hl[t]=1;WD.hints++;toast('Start of a word is outlined');wdPaint();wdSave();return}
+  const t2=un[0],sol=WD.P.words[t2].path,u=wdUsed();
+  if(sol.some(c=>u[c]!==undefined)){toast('A found word is blocking this one. Tap it to remove');return}
+  WD.hints++;WD.path=[];WD.tap=false;wdTry(sol,false)};
+$('#wdClr').onclick=e=>armed(e.currentTarget,'Clear',()=>{WD.found=[];WD.path=[];WD.tap=false;wdPaint();wdSave()});
+$('#wdNew').onclick=e=>armed(e.currentTarget,'New',()=>wdOpen(WD.d,true));
+
 /* ---------- timer ---------- */
 setInterval(()=>{if(document.hidden||!$('#ov').hidden)return;
   if(view==='cw'&&CW.P&&!CW.done){CW.t++;$('#cwT').textContent=fmt(CW.t);if(CW.t%5===0)cwSave()}
-  if(view==='su'&&SU.p&&!SU.done){SU.t++;$('#suT').textContent=fmt(SU.t);if(SU.t%5===0)suSave()}},1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cwSave();suSave()}});
+  if(view==='su'&&SU.p&&!SU.done){SU.t++;$('#suT').textContent=fmt(SU.t);if(SU.t%5===0)suSave()}
+  if(view==='wd'&&WD.P&&!WD.done){WD.t++;$('#wdT').textContent=fmt(WD.t);if(WD.t%5===0)wdSave()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cwSave();suSave();wdSave()}});
 renderHome();
 }
 </script>
